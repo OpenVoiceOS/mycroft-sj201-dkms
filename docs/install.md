@@ -54,9 +54,9 @@ leds-sj201 fe20c000.sj201-leds: 12 LEDs ready, PWM clock 2400000 Hz
 
 ## Mute switch
 
-The overlays of this package report the mute slide switch as the switch `SW_MUTE_DEVICE` (code 14, value 1 when the microphones are muted). The VocalFusionDriver overlays report it as the key `KEY_MICMUTE` (code 248). A config that maps key 248 does not see the switch of this package.
+The overlays of this package report the mute slide switch as the switch `SW_MUTE_DEVICE` (code 14, value 1 when the microphones are muted). The VocalFusionDriver overlays report it as the key `KEY_MICMUTE` (code 248). Versions of ovos-PHAL-plugin-hotkeys before 0.2.0a1 read only keys, so they do not see the switch of this package.
 
-Use ovos-PHAL-plugin-hotkeys with switch support, and set `"board": "mark2"` in its config, or map code 14 under `switch_on` and `switch_off`:
+Use ovos-PHAL-plugin-hotkeys 0.2.0a1 or later, which reads switches, and set `"board": "mark2"` in its config, or map code 14 under `switch_on` and `switch_off`:
 
 ```json
 "ovos-PHAL-plugin-hotkeys": {
@@ -64,7 +64,7 @@ Use ovos-PHAL-plugin-hotkeys with switch support, and set `"board": "mark2"` in 
 }
 ```
 
-The hotkeys plugin also reads the position of the switch when it starts, so OVOS knows the mute state after a restart.
+The hotkeys plugin also sends the position of the switch once when it starts. A config that maps key 248 under both `key_down` and `key_up` (the ovos-installer Mark II config) also maps switch 14, so that config works with these overlays.
 
 ## Other drivers for the board
 

@@ -847,8 +847,34 @@ static ssize_t stage_store(struct device *dev, struct device_attribute *attr,
 	return -EINVAL;
 }
 
+/* The last stage that the ring showed, or "none". */
+static ssize_t stage_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	struct sj201_ring *ring = dev_get_drvdata(dev);
+
+	guard(mutex)(&ring->lock);
+	return sysfs_emit(buf, "%s\n", ring->stage_shown < 0 ? "none" : stages[ring->stage_shown].name);
+}
+
+/* The colours of the last frame, one RRGGBB value per LED. */
+static ssize_t frame_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	struct sj201_ring *ring = dev_get_drvdata(dev);
+	ssize_t len = 0;
+
+	guard(mutex)(&ring->lock);
+	for (int i = 0; i < NUM_LEDS; i++) {
+		const struct mc_subled *s = ring->leds[i].sub;
+
+		len += sysfs_emit_at(buf, len, "%s%02x%02x%02x", i ? " " : "",
+				     s[0].brightness, s[1].brightness, s[2].brightness);
+	}
+	return len + sysfs_emit_at(buf, len, "\n");
+}
+
 static DEVICE_ATTR_RW(pattern);
-static DEVICE_ATTR_WO(stage);
+static DEVICE_ATTR_RW(stage);
+static DEVICE_ATTR_RO(frame);
 static DEVICE_ATTR_RO(patterns);
 static DEVICE_ATTR_RW(pattern_color);
 static DEVICE_ATTR_RW(pattern_color2);
@@ -865,6 +891,7 @@ static struct attribute *sj201_attrs[] = {
 	&dev_attr_pattern_value.attr,
 	&dev_attr_pattern_period_ms.attr,
 	&dev_attr_stage.attr,
+	&dev_attr_frame.attr,
 	NULL
 };
 ATTRIBUTE_GROUPS(sj201);
@@ -1014,7 +1041,7 @@ MODULE_DEVICE_TABLE(of, sj201_of_match);
 /* At reboot and power-off the kernel calls no remove, so clear the ring here. */
 static void sj201_platform_shutdown(struct platform_device *pdev)
 {
-	sj201_shutdown(platform_get_drvdata(pdev));
+	sj201_pwm_shutdown(platform_get_drvdata(pdev));
 }
 
 static struct platform_driver sj201_driver = {

@@ -63,12 +63,14 @@ grep -l sj201-fan /sys/class/thermal/cooling_device*/type | xargs -n1 dirname | 
 
 The overlay adds the buttons as `gpio-keys`:
 
-| GPIO | Key |
+| GPIO | Event |
 | :--- | :--- |
 | 22 | `KEY_VOLUMEUP` |
 | 23 | `KEY_VOLUMEDOWN` |
 | 24 | `KEY_VOICECOMMAND` |
-| 25 | `KEY_MICMUTE` (switch) |
+| 25 | `SW_MUTE_DEVICE` (slide switch, `EV_SW`) |
+
+The slide switch on GPIO25 keeps its position. The value of `SW_MUTE_DEVICE` is 1 while the switch mutes the microphone. To read it: `evtest --query /dev/input/eventN EV_SW SW_MUTE_DEVICE`.
 
 ---
 [← Boot and shutdown](boot.md) · [Home](index.md) · [PHAL plugin →](plugin.md)

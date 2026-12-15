@@ -50,6 +50,10 @@ A write to a colour, the brightness or the value changes a running pattern at on
 | `pattern_period_ms` | read, write | 300 to 20000 | 3000 | The length of one animation cycle |
 | `pattern_brightness` | read, write | 0 to 255 | 255 | Scales the output of every pattern |
 | `pattern_value` | read, write | 0 to 100 | 0 | The percentage that `level` and `progress` show |
+| `stage` | read, write | a stage name | `none` | The last boot stage that the ring showed |
+| `frame` | read | 12 values `RRGGBB`, separated by spaces | — | The colours that the driver last sent to the 12 LEDs, LED 0 first |
+
+Every attribute reads back the last state that the driver sent. `stage` reads `none` until the first stage shows.
 
 The driver clamps a period out of range to 300 or 20000. A brightness above 255, a value above 100, a bad colour or an unknown pattern name gives the error `Invalid argument`, and the file keeps its value.
 

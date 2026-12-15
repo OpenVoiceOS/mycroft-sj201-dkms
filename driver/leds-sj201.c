@@ -847,13 +847,15 @@ static ssize_t stage_store(struct device *dev, struct device_attribute *attr,
 	return -EINVAL;
 }
 
-/* The last stage that the ring showed, or "none". */
+/* The last stage that the driver accepted, "none" before the first, "shutdown" after sj201_blank. */
 static ssize_t stage_show(struct device *dev, struct device_attribute *attr, char *buf)
 {
 	struct sj201_ring *ring = dev_get_drvdata(dev);
+	int i;
 
 	guard(mutex)(&ring->lock);
-	return sysfs_emit(buf, "%s\n", ring->stage_shown < 0 ? "none" : stages[ring->stage_shown].name);
+	i = min_t(int, ring->stage_shown, STAGE_SHUTDOWN);
+	return sysfs_emit(buf, "%s\n", i < 0 ? "none" : stages[i].name);
 }
 
 /* The colours of the last frame, one RRGGBB value per LED. */

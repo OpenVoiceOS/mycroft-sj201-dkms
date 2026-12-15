@@ -52,6 +52,20 @@ leds-sj201 fe20c000.sj201-leds: 12 LEDs ready, PWM clock 2400000 Hz
 6. Reboot.
 7. Install the PHAL plugin in the venv of OVOS or of the HiveMind voice satellite ([PHAL plugin](plugin.md)).
 
+## Mute switch
+
+The overlays of this package report the mute slide switch as the switch `SW_MUTE_DEVICE` (code 14, value 1 when the microphones are muted). The VocalFusionDriver overlays report it as the key `KEY_MICMUTE` (code 248). Versions of ovos-PHAL-plugin-hotkeys before 0.2.0a1 read only keys, so they do not see the switch of this package.
+
+Use ovos-PHAL-plugin-hotkeys 0.2.0a1 or later, which reads switches, and set `"board": "mark2"` in its config, or map code 14 under `switch_on` and `switch_off`:
+
+```json
+"ovos-PHAL-plugin-hotkeys": {
+    "board": "mark2"
+}
+```
+
+The hotkeys plugin also sends the position of the switch once when it starts. A config that maps key 248 under both `key_down` and `key_up` (the ovos-installer Mark II config) also maps switch 14, so that config works with these overlays.
+
 ## Other drivers for the board
 
 Remove other drivers for the SJ201 before you install this package. Do not load the overlays of VocalFusionDriver (`sj201`, `sj201-buttons-overlay`), and do not run a userspace init service for the board (for example `sj201.service` of an OVOS image). Two drivers that boot the XVF3510 or add a second sound card for the board make the audio fail.

@@ -135,7 +135,8 @@
 
 				mic-mute {
 					gpios = <&gpio 25 0>;
-					linux,code = <248>;	/* KEY_MICMUTE */
+					linux,input-type = <5>;	/* EV_SW */
+					linux,code = <0x0e>;	/* SW_MUTE_DEVICE */
 					label = "Microphone Mute";
 				};
 			};

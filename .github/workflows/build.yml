@@ -1,0 +1,27 @@
+name: Build
+on:
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y build-essential device-tree-compiler dwarves git linux-headers-arm64
+      - uses: actions/checkout@v4
+      - name: Build the kernel modules
+        run: |
+          KDIR=$(ls -d /usr/src/linux-headers-*-arm64 | sort -V | tail -1)
+          echo "building against $KDIR"
+          make -C "$KDIR" M=$PWD/driver W=1 modules 2>&1 | tee build.log
+          test "${PIPESTATUS[0]}" = 0
+          if grep -E '\.[ch]:[0-9]+:[0-9]+: warning:' build.log; then echo 'compiler warnings found'; exit 1; fi
+      - name: Compile the overlays
+        run: make -C driver sj201-leds.dtbo sj201-rev6.dtbo sj201-rev10.dtbo

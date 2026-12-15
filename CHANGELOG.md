@@ -1,44 +1,52 @@
 # Changelog
 
-## [0.2.0a1](https://github.com/OpenVoiceOS/sj201-dkms/tree/0.2.0a1) (2026-12-12)
+## [0.3.0a1](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/tree/0.3.0a1) (2026-12-15)
 
-[Full Changelog](https://github.com/OpenVoiceOS/sj201-dkms/compare/0.1.1a1...0.2.0a1)
-
-**Merged pull requests:**
-
-- feat: SJ201 kernel-only support for rev 6 and rev 10 [\#6](https://github.com/OpenVoiceOS/sj201-dkms/pull/6) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
-## [0.1.1a1](https://github.com/OpenVoiceOS/sj201-dkms/tree/0.1.1a1) (2026-12-11)
-
-[Full Changelog](https://github.com/OpenVoiceOS/sj201-dkms/compare/0.1.0a2...0.1.1a1)
+[Full Changelog](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/compare/0.2.0a1...0.3.0a1)
 
 **Merged pull requests:**
 
-- fix: clear the ring at reboot and power-off [\#4](https://github.com/OpenVoiceOS/sj201-dkms/pull/4) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat: mute slide switch as SW\_MUTE\_DEVICE, LED frame readback [\#7](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/pull/7) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
-## [0.1.0a2](https://github.com/OpenVoiceOS/sj201-dkms/tree/0.1.0a2) (2026-12-11)
+## [0.2.0a1](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/tree/0.2.0a1) (2026-12-12)
 
-[Full Changelog](https://github.com/OpenVoiceOS/sj201-dkms/compare/0.1.0a1...0.1.0a2)
-
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#3](https://github.com/OpenVoiceOS/sj201-dkms/pull/3) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
-## [0.1.0a1](https://github.com/OpenVoiceOS/sj201-dkms/tree/0.1.0a1) (2026-12-11)
-
-[Full Changelog](https://github.com/OpenVoiceOS/sj201-dkms/compare/0.0.2a1...0.1.0a1)
+[Full Changelog](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/compare/0.1.1a1...0.2.0a1)
 
 **Merged pull requests:**
 
-- feat: build the driver with DKMS [\#2](https://github.com/OpenVoiceOS/sj201-dkms/pull/2) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat: SJ201 kernel-only support for rev 6 and rev 10 [\#6](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/pull/6) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
-## [0.0.2a1](https://github.com/OpenVoiceOS/sj201-dkms/tree/0.0.2a1) (2026-12-11)
+## [0.1.1a1](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/tree/0.1.1a1) (2026-12-11)
 
-[Full Changelog](https://github.com/OpenVoiceOS/sj201-dkms/compare/7f5048fd7e42f76ee50474cd73cb6922ba439f19...0.0.2a1)
+[Full Changelog](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/compare/0.1.0a2...0.1.1a1)
 
 **Merged pull requests:**
 
-- feat: kernel driver, boot hooks and PHAL plugin for the SJ201 LED ring [\#1](https://github.com/OpenVoiceOS/sj201-dkms/pull/1) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: clear the ring at reboot and power-off [\#4](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/pull/4) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.0a2](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/tree/0.1.0a2) (2026-12-11)
+
+[Full Changelog](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/compare/0.1.0a1...0.1.0a2)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#3](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/pull/3) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.0a1](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/tree/0.1.0a1) (2026-12-11)
+
+[Full Changelog](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/compare/0.0.2a1...0.1.0a1)
+
+**Merged pull requests:**
+
+- feat: build the driver with DKMS [\#2](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/pull/2) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a1](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/tree/0.0.2a1) (2026-12-11)
+
+[Full Changelog](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/compare/7f5048fd7e42f76ee50474cd73cb6922ba439f19...0.0.2a1)
+
+**Merged pull requests:**
+
+- feat: kernel driver, boot hooks and PHAL plugin for the SJ201 LED ring [\#1](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/pull/1) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 
 

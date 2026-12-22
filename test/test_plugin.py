@@ -112,3 +112,31 @@ def test_brightness_follows_the_volume(tmp_path, monkeypatch):
     assert (dev / "pattern_brightness").read_text() == "143"
     bus.emit(Message("mycroft.volume.get.response", {"percent": 1.0, "muted": False}))
     assert (dev / "pattern_brightness").read_text() == "255"
+
+
+def test_nothing_heard_goes_back_to_idle(tmp_path, monkeypatch):
+    bus, dev, _ = make(tmp_path, monkeypatch)
+    bus.emit(Message("ovos.listener.record.started"))
+    bus.emit(Message("ovos.listener.record.ended"))
+    assert ring(dev) == ("pulse", "8000ff", "1200")
+    bus.emit(Message("recognizer_loop:speech.recognition.unknown"))
+    assert ring(dev) == ("off", "000000", "3000")
+    bus.emit(Message("ovos.listener.record.ended"))
+    bus.emit(Message("ovos.intent.unmatched"))
+    assert ring(dev) == ("off", "000000", "3000")
+
+
+def test_the_listeners_barge_in_volume_shows_no_level(tmp_path, monkeypatch):
+    bus, dev, _ = make(tmp_path, monkeypatch)
+    bus.emit(Message("ovos.listener.record.started"))
+    bus.emit(Message("mycroft.volume.set", {"percent": 30}))
+    bus.emit(Message("mycroft.volume.get.response", {"percent": 0.3, "muted": False}))
+    assert ring(dev) == ("spin", "0040ff", "1000")
+    bus.emit(Message("ovos.listener.record.ended"))
+    bus.emit(Message("mycroft.volume.set", {"percent": 63}))
+    bus.emit(Message("mycroft.volume.get.response", {"percent": 0.63, "muted": False}))
+    assert ring(dev) == ("pulse", "8000ff", "1200")
+    # a skill asked for it ("volume up") while the question is handled: the level shows
+    bus.emit(Message("mycroft.volume.increase", {}, {"skill_id": "ovos-skill-volume.openvoiceos"}))
+    bus.emit(Message("mycroft.volume.get.response", {"percent": 0.7, "muted": False}))
+    assert (dev / "pattern").read_text() == "level"

@@ -38,6 +38,9 @@ EVENTS = {
     "ovos.utterance.handled": "idle",
     "ovos.utterance.cancelled": "idle",
     "complete_intent_failure": "idle",
+    "ovos.intent.unmatched": "idle",
+    # nothing was heard (a false wake word, silence): no question to think about
+    "recognizer_loop:speech.recognition.unknown": "idle",
 }
 
 
@@ -80,7 +83,12 @@ class SJ201LedsPlugin(PHALPlugin):
         self.muted = False
         self.show("idle")
 
-    def handle_volume_request(self, _):
+    def handle_volume_request(self, message):
+        # the listener's own volume change while it records (fake barge-in: down when it
+        # starts listening, back when it stops) is no change anyone asked for – no level bar
+        ctx = message.context or {}
+        if self.state in ("listening", "thinking") and not ctx.get("skill_id"):
+            return
         self.volume_requested = True
 
     def handle_volume_report(self, message):

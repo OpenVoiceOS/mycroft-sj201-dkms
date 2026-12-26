@@ -1,49 +1,46 @@
-# SJ201 rev 6 board
+# Board audio, fan and buttons
 <!-- agent-hint
-covers: the kernel drivers and the overlay for the whole SJ201 rev 6 board: XVF3510 boot, TAS5806, mixer, fan and buttons
-source: driver/snd-soc-sj201.c, driver/leds-sj201.c, driver/sj201-rev6-overlay.dts
+covers: XVF3510 boot, TAS5806, mixer and buttons on SJ201 rev 10 and rev 6, and the rev 6 fan
+source: driver/snd-soc-sj201.c, driver/leds-sj201.c, driver/sj201-rev6-overlay.dts, driver/sj201-rev10-overlay.dts
 generated: no
-verify: grep -q '"Master Playback Volume"' driver/snd-soc-sj201.c && grep -q 'fan_levels\[\] = { 0, 80, 130, 190, 255 }' driver/leds-sj201.c && grep -q 'temperature = <50000>' driver/sj201-rev6-overlay.dts
+verify: python3 docs/check_examples.py
 see: install.md
 -->
 
-On the Mark II devkit (SJ201 rev 6), the kernel does all the hardware setup of the board. The overlay `sj201-rev6.dtbo` describes the board, and two modules drive it. No userspace script or service is necessary.
+This page tells how the kernel sets up the audio, the buttons and the fan of the SJ201. No userspace script or service sets up the hardware. SJ201 rev 6 (Mark II devkit) uses the overlay `sj201-rev6`. Rev 10 uses `sj201-rev10` for the same audio and buttons.
 
 ## Example
 
-After the install and a reboot ([Install](install.md#sj201-rev-6-mark-ii-devkit)):
+After the [install](install.md) and a reboot:
 
 ```bash
-journalctl -k -b | grep -E 'sj201|xvf3510'
-amixer -c sj201 scontrols
+journalctl -k -b | grep sj201
+amixer -c sj201 controls
 speaker-test -D plughw:sj201 -c 2 -t sine -f 440 -l 1
 ```
 
-```text
-sj201-xvf3510 spi0.0: booted sj201/app_xvf3510_int_spi_boot_v4_2_0.bin (196608 bytes)
-leds-sj201-rev6 1-0004: 12 LEDs ready on I2C address 0x04
-Simple mixer control 'Master',0
-```
+The kernel log has a line with `booted sj201/app_xvf3510_int_spi_boot_v4_2_0.bin`. The control list has `Master Playback Volume`.
 
 ## Boot order
 
 1. The SPI driver `sj201-xvf3510` (module `snd-soc-sj201`) sets the master clock GPCLK0 (GPIO4) to 24.576 MHz and sets the power pin GPIO16 high.
-2. It holds BOOT_SEL (GPIO26) high and pulses the reset (GPIO27, active low), so the XVF3510 boots as an SPI slave.
-3. It reads the image with `request_firmware()` from `/lib/firmware/sj201/` and sends it on SPI0 CE0 at 5 MHz in blocks of 4096 bytes. It reverses the bits of each byte, because the chip reads LSB first. Then it sets BOOT_SEL back to an input.
-4. It registers the I2S DAI of the XVF3510. The sound card `sj201` binds only after this step.
-5. The I2C driver `sj201-tas5806` (address `0x2f`) and the LED driver `leds-sj201-rev6` (address `0x04`) wait until the XVF3510 driver is bound. Then the amplifier goes to the play state and the ring starts the boot pattern.
+2. It reads the image with `request_firmware()`. The overlay property `firmware-name` gives the name under `/lib/firmware/`.
+3. It holds BOOT_SEL (GPIO26) high and pulses the reset (GPIO27, active low), so the XVF3510 boots as an SPI slave.
+4. It sends the image on SPI0 CE0 at 5 MHz in blocks of 4096 bytes, with the bits of each byte reversed. Then it sets BOOT_SEL back to an input.
+5. It registers the I2S DAI of the XVF3510. The sound card `sj201` binds only after this step.
+6. The amplifier driver `sj201-tas5806` (I2C address `0x2f`) waits for the XVF3510 driver, then starts the amplifier. On rev 6, the LED driver `leds-sj201-rev6` waits too.
 
-The firmware name comes from the overlay property `firmware-name`. When the file is missing, the probe fails and the kernel log names the file.
+When the image is missing, the probe fails and the kernel log names the file.
 
-## Mixer
+## Audio format and mixer
 
-The card has one control, `Master Playback Volume`. It sets the digital volume of the TAS5806 from -103 dB (mute) to 0 dB in steps of 0.5 dB. The driver sets -26 dB at boot.
+The XVF3510 takes and gives 2 channels of 32-bit samples at 48 kHz. Capture channel 0 is the output for speech recognition, and channel 1 is the communications output.
 
-The card has no capture control. The XVF3510 has no capture gain register; its gain is a parameter of its control protocol on I2C address `0x2c`.
+The card has the control `Master Playback Volume`. It sets the digital volume of the TAS5806 from -103 dB, which mutes, to 0 dB, in steps of 0.5 dB. The driver sets -26 dB when it starts. The card has no capture control.
 
 ## Fan
 
-The LED controller at `0x04` also drives the case fan. The driver registers the fan as the thermal cooling device `sj201-fan` with 5 states. The overlay connects it to `cpu-thermal`, so the kernel sets the fan speed from the CPU temperature.
+This section applies to rev 6 only. The LED controller at `0x04` also drives the case fan. The driver registers the fan as the thermal cooling device `sj201-fan`, and the overlay connects it to `cpu-thermal`.
 
 | CPU temperature | State | Fan PWM value |
 | :--- | :--- | :--- |
@@ -53,7 +50,9 @@ The LED controller at `0x04` also drives the case fan. The driver registers the 
 | 70 °C | 3 | 190 |
 | 78 °C | 4 | 255 |
 
-Each trip has a hysteresis of 3 °C. To change a trip temperature, use the overlay parameters `fan_temp0` to `fan_temp3` in millidegrees, for example `dtoverlay=sj201-rev6,fan_temp0=45000`. To read the fan state:
+Each trip has a hysteresis of 3 °C. The overlay parameters `fan_temp0` to `fan_temp3` set the trip temperatures in millidegrees, for example `dtoverlay=sj201-rev6,fan_temp0=45000`. `install.sh` looks for the line `dtoverlay=sj201-rev6`. After you add a parameter, a second run of the script adds that line again, so remove it.
+
+To read the fan state:
 
 ```bash
 grep -l sj201-fan /sys/class/thermal/cooling_device*/type | xargs -n1 dirname | xargs -I{} cat {}/cur_state
@@ -61,16 +60,16 @@ grep -l sj201-fan /sys/class/thermal/cooling_device*/type | xargs -n1 dirname | 
 
 ## Buttons
 
-The overlay adds the buttons as `gpio-keys`:
+The overlays add the buttons as `gpio-keys`:
 
 | GPIO | Event |
 | :--- | :--- |
 | 22 | `KEY_VOLUMEUP` |
 | 23 | `KEY_VOLUMEDOWN` |
 | 24 | `KEY_VOICECOMMAND` |
-| 25 | `SW_MUTE_DEVICE` (slide switch, `EV_SW`) |
+| 25 | `SW_MUTE_DEVICE` |
 
-The slide switch on GPIO25 keeps its position. The value of `SW_MUTE_DEVICE` is 1 while the switch mutes the microphone. To read it: `evtest --query /dev/input/eventN EV_SW SW_MUTE_DEVICE`.
+GPIO25 is a slide switch (`EV_SW`), which keeps its position. To read it: `evtest --query /dev/input/eventN EV_SW SW_MUTE_DEVICE`. See [Mute switch](install.md#mute-switch).
 
 ---
-[← Boot and shutdown](boot.md) · [Home](index.md) · [PHAL plugin →](plugin.md)
+[← PHAL plugin](plugin.md) · [Home](index.md) · [How the driver works →](driver.md)

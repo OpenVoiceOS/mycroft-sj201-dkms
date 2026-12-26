@@ -1,9 +1,9 @@
 # Patterns
 <!-- agent-hint
-covers: the sysfs files of the driver, each pattern, and the attributes that change a pattern
+covers: the sysfs files of the driver, each pattern, the LED files and the module options
 source: driver/leds-sj201.c:patterns, driver/leds-sj201.c:DEVICE_ATTR_RW
 generated: no
-verify: diff <(grep -oE '^\s*\[PAT_[A-Z_]+\] = \{ "[a-z-]+"' driver/leds-sj201.c | grep -oE '"[a-z-]+"' | tr -d '"' | sort) <(grep -oE '^\| `[a-z-]+` \| (yes|no) ' docs/patterns.md | grep -oE '`[a-z-]+`' | tr -d '`' | sort)
+verify: python3 docs/check_examples.py
 see: boot.md
 -->
 
@@ -12,13 +12,13 @@ This page lists the sysfs files of the driver and the 20 patterns. The kernel ru
 ## Example
 
 ```bash
-D=$(dirname /sys/bus/platform/drivers/leds-sj201/*/pattern)
+D=/sys/class/leds/sj201:rgb:0/device
 echo ff6000 > $D/pattern_color
 echo 2000 > $D/pattern_period_ms
-echo candle > $D/pattern
+echo pulse > $D/pattern
 ```
 
-The ring flickers in orange like a candle until the next write to `pattern`.
+The ring fades up and down in orange, once each 2 seconds, until the next write.
 
 A level bar at 40 %, cyan on dim grey:
 
@@ -29,37 +29,39 @@ echo 40 > $D/pattern_value
 echo level > $D/pattern
 ```
 
-The file `stage` takes the name of a boot stage and shows that stage ([Boot and shutdown](boot.md)).
+The path of the directory is the same on rev 10 and rev 6. The file `stage` takes the name of a boot stage ([Boot and shutdown](boot.md)).
 
 ## Steps
 
-1. Find the device directory: `D=$(dirname /sys/bus/platform/drivers/leds-sj201/*/pattern)`.
-2. Write the colours, the period, the brightness or the value first.
+1. Set the directory: `D=/sys/class/leds/sj201:rgb:0/device`.
+2. Write the colors, the period, the brightness or the value first.
 3. Write the pattern name to `$D/pattern` last.
 
-A write to a colour, the brightness or the value changes a running pattern at once, and the animation keeps its phase. A write to `pattern` with another name, or a write to `pattern_period_ms`, starts the animation again from its beginning.
+A write to a color, the brightness or the value redraws a running pattern at once, and the animation keeps its phase. A write of another name to `pattern`, or a write to `pattern_period_ms`, starts the animation from its beginning.
 
 ## Pattern files
 
-| File | Access | Values | Default | Effect |
+The column "At load" gives the value when the driver loads. The boot stages change the pattern, the two colors, the value and the period.
+
+| File | Access | Values | At load | Effect |
 | :--- | :--- | :--- | :--- | :--- |
-| `patterns` | read | names | — | The names of all patterns, separated by spaces |
-| `pattern` | read, write | a name | `off` | The running pattern |
-| `pattern_color` | read, write | `RRGGBB`, also `#RRGGBB` or `0xRRGGBB` | module option `boot_color` | The main colour |
-| `pattern_color2` | read, write | `RRGGBB`, also `#RRGGBB` or `0xRRGGBB` | `000000` | The second colour of the patterns that use two colours |
+| `patterns` | read | names | - | The names of all patterns, separated by spaces |
+| `pattern` | read, write | a name | `breathe` | The running pattern. With `boot_animation=0` it is `off` at load |
+| `pattern_color` | read, write | `RRGGBB`, `#RRGGBB` or `0xRRGGBB` | `0040ff` | The main color. The module option `boot_color` sets the value at load |
+| `pattern_color2` | read, write | `RRGGBB`, `#RRGGBB` or `0xRRGGBB` | `000000` | The second color of the patterns that use two colors |
 | `pattern_period_ms` | read, write | 300 to 20000 | 3000 | The length of one animation cycle |
-| `pattern_brightness` | read, write | 0 to 255 | 255 | Scales the output of every pattern |
+| `pattern_brightness` | read, write | 0 to 255 | 255 | Scales the output of each pattern |
 | `pattern_value` | read, write | 0 to 100 | 0 | The percentage that `level` and `progress` show |
-| `stage` | read, write | a stage name | `none` | The last stage that the driver processed. The driver ignores a stage that is not after the current stage. A write returns before the driver processes the stage. The ring shows each boot stage for at least 1.5 seconds. When userspace owns the ring, the driver processes a boot stage but does not show it. |
-| `frame` | read | 12 values `RRGGBB`, separated by spaces | — | The colours that the driver last sent to the 12 LEDs, LED 0 first |
+| `stage` | read, write | a stage name | `none` | The last stage that the driver processed |
+| `frame` | read | 12 values `RRGGBB` | - | The colors of the last frame, LED 0 first |
 
-Every attribute reads back the last state that the driver processed or sent. `stage` reads `none` until the first stage, and `shutdown` after the driver clears the ring at shutdown. `frame` reads the colours that the driver computed for the last frame. When a send to the LEDs fails, the LEDs can show other colours.
+The driver clamps a period out of range to 300 or 20000. A brightness above 255, a value above 100, a bad color or an unknown name gives the error `Invalid argument`, and the file keeps its value.
 
-The driver clamps a period out of range to 300 or 20000. A brightness above 255, a value above 100, a bad colour or an unknown pattern name gives the error `Invalid argument`, and the file keeps its value.
+A write to `stage` returns before the driver processes the stage. `frame` holds the colors that the driver computed. When a send to the LEDs fails, the LEDs can show other colors.
 
 ## LED files
 
-Each LED is also a Linux multicolor LED, `/sys/class/leds/sj201:rgb:0` to `sj201:rgb:11`, with the channels `red green blue` in `multi_intensity`. A write to the `brightness` or the `multi_intensity` of one LED stops the pattern (`pattern` becomes `off`), so the LED files and the patterns do not fight.
+Each LED is also a Linux multicolor LED, `/sys/class/leds/sj201:rgb:0` to `sj201:rgb:11`, with the channels red, green and blue in `multi_intensity`. A write to the `brightness` or the `multi_intensity` of one LED stops the pattern, and `pattern` becomes `off`. `pattern_brightness` does not scale the LED files.
 
 ```bash
 echo "255 0 0" > /sys/class/leds/sj201:rgb:0/multi_intensity
@@ -68,26 +70,26 @@ echo 255 > /sys/class/leds/sj201:rgb:0/brightness
 
 ## Pattern reference
 
-LED 0 is the first LED of the ring. "Period" is `pattern_period_ms`. Animated patterns draw about 27 frames each second: the driver asks for a frame every 33 ms, and the kernel tick of 4 ms rounds this up to 36 ms.
+LED 0 is the first LED of the ring. "Period" is `pattern_period_ms`. The driver schedules a frame of an animated pattern every 33 ms. `candle` and `twinkle` do not use the period.
 
-| Pattern | Animated | Colours | What it shows |
+| Pattern | Animated | Colors | What it shows |
 | :--- | :--- | :--- | :--- |
-| `off` | no | — | All LEDs off |
+| `off` | no | - | All LEDs off |
 | `solid` | no | color | All LEDs on |
 | `pulse` | yes | color | All LEDs fade up and down, never fully off |
 | `spin` | yes | color | One bright LED with a 3-LED tail goes round once each period |
-| `rainbow` | yes | — | The 12 LEDs show the full colour wheel, which turns once each period |
+| `rainbow` | yes | - | The 12 LEDs show the full color wheel, which turns once each period |
 | `breathe` | yes | color | A smooth cosine fade from off to full and back |
 | `heartbeat` | yes | color | Two beats at the start of each period, the second one weaker |
 | `strobe` | yes | color | All LEDs flash for 70 ms at the start of each period |
-| `comet` | yes | color | One bright LED with a 5-LED fading tail |
+| `comet` | yes | color | One bright LED with a 5-LED tail that fades |
 | `bounce` | yes | color | One LED goes from LED 0 to LED 6 and back |
-| `chase` | yes | color | Every third LED is on, and the group moves one LED at a time |
+| `chase` | yes | color | Each third LED is on, and the group moves one LED at a time |
 | `dual-spin` | yes | color | Two spins, on opposite sides of the ring |
 | `wipe` | yes | color | The LEDs come on one by one, then go off one by one |
 | `candle` | yes | color | Each LED flickers at random, like a flame |
-| `twinkle` | yes | color, color2 | Random LEDs fade from color2 to color and back, like stars |
-| `rainbow-spin` | yes | — | An arc of 6 LEDs in rainbow colours goes round the ring |
+| `twinkle` | yes | color, color2 | Random LEDs fade from color2 to color and back |
+| `rainbow-spin` | yes | - | An arc of 6 LEDs in rainbow colors goes round the ring |
 | `gradient` | yes | color, color2 | A blend from color to color2 round the ring, which turns once each period |
 | `alternate` | yes | color, color2 | Even and odd LEDs swap color and color2 each half period |
 | `level` | no | color, color2 | The first `pattern_value` % of the 12 LEDs in color, the rest in color2 |
@@ -97,8 +99,10 @@ LED 0 is the first LED of the ring. "Period" is `pattern_period_ms`. Animated pa
 
 | Option | Default | Effect |
 | :--- | :--- | :--- |
-| `boot_animation` | `1` | Starts `breathe` when the driver loads, before the first systemd unit of this package runs. `0` keeps the ring dark |
-| `boot_color` | `0x0040ff` | The colour of `pattern_color` when the driver loads |
+| `boot_animation` | `true` | Starts `breathe` when the driver loads. `false` leaves the ring dark |
+| `boot_color` | `0x0040ff` | The value of `pattern_color` when the driver loads |
+
+Set the options in a file in `/etc/modprobe.d/`, then reboot. `install.sh` removes `/etc/modprobe.d/sj201-leds.conf`, so use another file name.
 
 ---
 [← Install](install.md) · [Home](index.md) · [Boot and shutdown →](boot.md)

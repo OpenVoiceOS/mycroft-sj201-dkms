@@ -1,7 +1,7 @@
 # How the driver works
 <!-- agent-hint
 covers: the WS2812 timing, the PWM serializer, the frame layout, the shared PWM block, the rev 6 transport and the pattern engine
-source: driver/leds-sj201.c, driver/sj201-leds-overlay.dts, driver/sj201-rev6-overlay.dts
+source: driver/leds-sj201.c, driver/sj201-leds-overlay.dts, driver/sj201-rev6-overlay.dts, driver/99-sj201-leds.rules
 generated: no
 verify: python3 docs/check_examples.py
 see: troubleshooting.md
@@ -39,7 +39,7 @@ flowchart TB
 
 The device tree overlay `sj201-leds` describes the hardware: GPIO12 in its PWM function, and a node with the address of the PWM block and a 2.4 MHz clock. The kernel matches the node to the module through the string `mycroft,sj201-leds`.
 
-The probe function maps the registers, sets the clock, registers 12 LEDs in the Linux LED class, and adds the pattern files to the device.
+The probe function maps the registers, sets the clock, and registers 12 LEDs in the Linux LED class. After the probe succeeds, the kernel adds the pattern files to the device. For this reason the udev rule for these files matches the `bind` event.
 
 ## Why a kernel driver
 

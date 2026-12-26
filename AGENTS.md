@@ -40,7 +40,7 @@ The docs check reads the source files as text: `python3 docs/check_examples.py`.
 ## Rules
 
 - `build.yml` fails on a compiler warning in a module source.
-- A new pattern goes in `enum sj201_pattern` and `patterns[]`. A `static_assert` fails when the two do not match.
+- A new pattern goes in `enum sj201_pattern`, directly before `PAT_COUNT`, and in `patterns[]`. A `static_assert` then fails when the entry in `patterns[]` is missing. It does not find a missing entry for a value in another position.
 - A change of a pattern, a stage, a plugin state or a button needs the same change in the docs table. The docs check compares them.
 - The driver changes only the channel 1 bits of the PWM control register. The fan driver `pwm-bcm2835` owns channel 2 of the same block.
 - Each rev 10 frame ends in zero words, because the serializer repeats the last word when the FIFO is empty.

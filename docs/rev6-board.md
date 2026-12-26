@@ -36,7 +36,7 @@ When the image is missing, the probe fails and the kernel log names the file.
 
 The XVF3510 takes and gives 2 channels of 32-bit samples at 48 kHz. Capture channel 0 is the output for speech recognition, and channel 1 is the communications output.
 
-The card has the control `Master Playback Volume`. It sets the digital volume of the TAS5806 from -103 dB, which mutes, to 0 dB, in steps of 0.5 dB. The driver sets -26 dB when it starts. The card has no capture control.
+The card has the control `Master Playback Volume`. It sets the digital volume of the TAS5806 from -103 dB to 0 dB, in steps of 0.5 dB. The dB data of the control marks the minimum as mute, so a mixer program can show it as mute. The driver sets -26 dB when it starts. The card has no capture control.
 
 ## Fan
 
@@ -69,7 +69,7 @@ The overlays add the buttons as `gpio-keys`:
 | 24 | `KEY_VOICECOMMAND` |
 | 25 | `SW_MUTE_DEVICE` |
 
-GPIO25 is a slide switch (`EV_SW`), which keeps its position. To read it: `evtest --query /dev/input/eventN EV_SW SW_MUTE_DEVICE`. See [Mute switch](install.md#mute-switch).
+GPIO25 is a slide switch (`EV_SW`), which keeps its position. To read it: `sudo evtest --query /dev/input/eventN EV_SW SW_MUTE_DEVICE; echo $?`. The command prints only the exit status: 10 when the value of the switch is 1, and 0 when the value is 0. The value is 1 while GPIO25 is high. See [Mute switch](install.md#mute-switch).
 
 ---
 [← PHAL plugin](plugin.md) · [Home](index.md) · [How the driver works →](driver.md)

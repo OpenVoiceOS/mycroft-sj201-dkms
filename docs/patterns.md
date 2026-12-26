@@ -76,7 +76,7 @@ LED 0 is the first LED of the ring. "Period" is `pattern_period_ms`. The driver 
 | :--- | :--- | :--- | :--- |
 | `off` | no | - | All LEDs off |
 | `solid` | no | color | All LEDs on |
-| `pulse` | yes | color | All LEDs fade up and down, never fully off |
+| `pulse` | yes | color | All LEDs fade up and down, from about 3 % to full. At a low brightness or with a dim color, the low point can be off |
 | `spin` | yes | color | One bright LED with a 3-LED tail goes round once each period |
 | `rainbow` | yes | - | The 12 LEDs show the full color wheel, which turns once each period |
 | `breathe` | yes | color | A smooth cosine fade from off to full and back |

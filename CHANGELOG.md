@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0a2](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/tree/0.3.0a2) (2026-12-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/compare/0.3.0a1...0.3.0a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#11](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/pull/11) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.3.0a1](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/tree/0.3.0a1) (2026-12-15)
 
 [Full Changelog](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/compare/0.2.0a1...0.3.0a1)

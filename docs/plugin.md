@@ -17,7 +17,7 @@ Install the plugin in the environment that runs `ovos-PHAL` or the HiveMind voic
 uv pip install --prerelease=allow ovos-phal-plugin-sj201-leds
 ```
 
-`--prerelease=allow` is necessary because PyPI has only pre-releases of the plugin. The user of the service must be in the group `gpio`. The satellite loads PHAL plugins only when `ovos-PHAL` is installed.
+PyPI has only pre-releases of the plugin, and `--prerelease=allow` lets uv install pre-releases. The user of the service must be in the group `gpio`. The satellite loads PHAL plugins only when `ovos-PHAL` is installed.
 
 Say the wake word. The ring shows a blue `spin` while OVOS records and a purple `pulse` while OVOS thinks. It shows a cyan `pulse` while OVOS speaks, then it goes off.
 
@@ -26,7 +26,6 @@ Say the wake word. The ring shows a blue `spin` while OVOS records and a purple 
 1. When the plugin starts, it looks for the driver under `/sys/bus/platform/drivers/leds-sj201/`, then under `/sys/bus/i2c/drivers/leds-sj201-rev6/`. Without a driver, it logs a warning and does nothing until the next restart.
 2. It leaves the boot stages to the systemd units ([Boot and shutdown](boot.md)). It writes nothing until a bus message arrives.
 3. For each bus message in the table, it writes the brightness, the two colors, the period and the pattern of the state.
-4. When the plugin stops, it sets the idle state.
 
 The plugin does not load when its configuration has `"enabled": false`.
 

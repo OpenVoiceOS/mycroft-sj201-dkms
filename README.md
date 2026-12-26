@@ -40,7 +40,7 @@ For the devkit, give `rev6` instead of `rev10`. Read [Install](docs/install.md) 
 uv pip install --prerelease=allow ovos-phal-plugin-sj201-leds
 ```
 
-Run the command in the environment that runs `ovos-PHAL` or the HiveMind voice satellite, then restart that service. `--prerelease=allow` is necessary because PyPI has only pre-releases of the plugin.
+Run the command in the environment that runs `ovos-PHAL` or the HiveMind voice satellite, then restart that service. PyPI has only pre-releases of the plugin, and `--prerelease=allow` lets uv install pre-releases.
 
 ## Example
 

@@ -84,7 +84,7 @@ The driver sets the PWM clock to 2.4 MHz, and its probe fails when the rate is m
 
 On rev 6, a controller on I2C bus 1 at address `0x04` drives the LEDs. The module has a second driver, `leds-sj201-rev6`, for this board. The overlay `sj201-rev6` adds a node with the string `mycroft,sj201-rev6-leds`.
 
-The pattern engine, the LED class devices and the pattern files are the same as on rev 10. Only the function that sends a frame differs. For each LED that changed, the driver sends one I2C block write. The command byte is the LED index (0 to 11), and the data is red, green and blue. The command `i2cset -y 1 0x04 <led> <r> <g> <b> i` does the same. The driver logs a failed write and sends the next LED. It turns all LEDs off at shutdown and at removal.
+The pattern engine, the LED class devices and the pattern files are the same as on rev 10. Only the function that sends a frame differs. For each LED that changed, the driver sends one I2C block write. The command byte is the LED index (0 to 11), and the data is red, green and blue. The command `sudo i2cset -a -f -y 1 0x04 <led> <r> <g> <b> i` sends the same write. `-a` permits the address `0x04`. `-f` is necessary while the driver is loaded. The driver logs a failed write and sends the next LED. It turns all LEDs off at shutdown and at removal.
 
 A reset of the XVF3510 can reset the LED controller. For this reason the probe waits until the XVF3510 driver booted the chip.
 

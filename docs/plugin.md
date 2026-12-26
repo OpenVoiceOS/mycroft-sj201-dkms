@@ -19,7 +19,7 @@ uv pip install --prerelease=allow ovos-phal-plugin-sj201-leds
 
 PyPI has only pre-releases of the plugin, and `--prerelease=allow` lets uv install pre-releases. The user of the service must be in the group `gpio`. The satellite loads PHAL plugins only when `ovos-PHAL` is installed.
 
-Say the wake word. The ring shows a blue `spin` while OVOS records and a purple `pulse` while OVOS thinks. It shows a cyan `pulse` while OVOS speaks, then it goes off.
+Say the wake word. With `listener.fake_barge_in` set to `false`, the ring shows a blue `spin` while OVOS records and a purple `pulse` while OVOS thinks. It shows a cyan `pulse` while OVOS speaks, then it goes off. OVOS sets `listener.fake_barge_in` to `true` by default, and then the volume meter covers part of the `spin` and the `pulse` ([Known limits](#known-limits)).
 
 ## Steps
 
@@ -93,7 +93,7 @@ A state can use each pattern of the driver ([Patterns](patterns.md)). The second
 ## Known limits
 
 - The ring stays on `thinking` after an empty transcription, until the next state change. The plugin does not handle `recognizer_loop:speech.recognition.unknown` ([issue 9](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/issues/9)).
-- With `listener.fake_barge_in` on, the listener changes the volume during a recording, and the ring shows the meter ([issue 10](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/issues/10)). To stop this, set `listener.fake_barge_in` to `false`.
+- `listener.fake_barge_in` is on by default in OVOS. The listener then lowers the volume when a recording starts and restores it when the recording ends, and the ring shows the meter for 2 s each time ([issue 10](https://github.com/OpenVoiceOS/mycroft-sj201-dkms/issues/10)). To stop this, set `listener.fake_barge_in` to `false`.
 
 ---
 [← Boot and shutdown](boot.md) · [Home](index.md) · [Board audio, fan and buttons →](rev6-board.md)
